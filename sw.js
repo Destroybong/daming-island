@@ -1,5 +1,5 @@
 const CACHE_PREFIX='damin-star-'+encodeURIComponent(new URL('./',self.location.href).pathname)+'-';
-const CACHE=CACHE_PREFIX+"d8ebb690de32";
+const CACHE=CACHE_PREFIX+"2b0b663d2b3b";
 const ROOT=new URL('./',self.location.href).href;
 const FILES=["./art-00.js", "./art-01.js", "./art-02.js", "./art-03.js", "./art-04.js", "./art-05.js", "./art-06.js", "./art-07.js", "./art-08.js", "./art-09.js", "./game-00.js", "./game-01.js", "./game-02.js", "./game-03.js", "./game-04.js", "./game-05.js", "./game-06.js", "./game-07.js", "./game-08.js", "./game-09.js", "./game-10.js", "./game-11.js", "./game-12.js", "./game-13.js", "./game-14.js", "./game-15.js", "./game-16.js", "./game-17.js", "./game-18.js", "./game-19.js", "./game-20.js", "./game-21.js", "./game-22.js", "./game-23.js", "./game-24.js", "./game-25.js", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./index.html", "./manifest.webmanifest", "./pwa.js"];
 self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);for(let i=0;i<FILES.length;i+=3){await cache.addAll(FILES.slice(i,i+3).map(f=>new Request(new URL(f,ROOT),{cache:'reload'})));}})()));
