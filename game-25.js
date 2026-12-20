@@ -192,7 +192,7 @@ function subReview110(s,l,i){
  if(!['k','m'].includes(s)||!Number.isInteger(l)||l<1||l>20||!Number.isInteger(i)||i<0||i>4)return;
  if(canPreview()){previewSub098(s,l,i);return}
  if(l>state.levels[s]||!(l<state.levels[s]||subState098(s,l)[i]>=2))return;
- let qs=[subQuestion098(s,l,i,false),subQuestion098(s,l,i,true),subQuestion098(s,l,i,false)];
+ let qs=variedQuestions103(previewSpecs103(s,l,i));
  stopWalking();session={s:'p',previewSubject:s,previewLevel:l,questions:qs,index:0,first:[],wrong:0,started:Date.now(),last:Date.now(),seconds:0,attempt:0,answer:null,correct:false};page='quiz';render();window.scrollTo(0,0)
 }
 curriculumRoom=function(){
@@ -211,7 +211,7 @@ function officialStart(choice){
 }
 function officialWelcome(){
  if(state.officialWelcomeSeen)return;
- showModal('<div style="text-align:center;display:grid;gap:12px"><div style="font-size:32px">✨</div><h2>다밍아일랜드</h2><p>다민아, 별빛 왕국에 온 걸 환영해!</p><p>너만의 별빛 알이 기다리고 있어. 첫 친구를 만나고, 한글과 수학을 배우며 모험을 떠나자!</p><img style="width:88px;height:88px;justify-self:center" src="'+petPic('egg')+'" alt="별빛 알"><button class="primary full" onclick="officialStart(\'pet\')">첫 친구 만나기</button><button class="secondary full" onclick="officialStart(\'learn\')">한글 모험 시작</button><button class="secondary full" onclick="officialStart(\'home\')">왕국 먼저 둘러보기</button><small>정식버전 1.0.2 · 부모님 관리는 톱니바퀴에서</small></div>');
+ showModal('<div style="text-align:center;display:grid;gap:12px"><div style="font-size:32px">✨</div><h2>다밍아일랜드</h2><p>다민아, 별빛 왕국에 온 걸 환영해!</p><p>너만의 별빛 알이 기다리고 있어. 첫 친구를 만나고, 한글과 수학을 배우며 모험을 떠나자!</p><img style="width:88px;height:88px;justify-self:center" src="'+petPic('egg')+'" alt="별빛 알"><button class="primary full" onclick="officialStart(\'pet\')">첫 친구 만나기</button><button class="secondary full" onclick="officialStart(\'learn\')">한글 모험 시작</button><button class="secondary full" onclick="officialStart(\'home\')">왕국 먼저 둘러보기</button><small>정식버전 1.0.4 · 부모님 관리는 톱니바퀴에서</small></div>');
 }
 const officialGoBase=go;go=function(p){if(p==='test')return;officialGoBase(p)};
 render();save();officialWelcome();

@@ -53,7 +53,7 @@ const battle100Base=battleScene;
 battleScene=function(S,q){let m=battleMonster(S,q),ratio=enemyRatio100(S,m),pet=petRatio100(),hero=Math.min(.76,.89/Math.max(1,ratio)),enemy=hero*ratio;
  return battle100Base(S,q).replace('class="battle-arena ','style="--hero-h100:'+hero*100+'%;--enemy-h100:'+enemy*100+'%;--pet-h100:'+pet*100+'%;" class="arena100 battle-arena ')};
 const render100Base=render;render=function(){render100Base();if(page==='home'){let stage=$('#villageStage');if(stage){camera100(stage,point100(mapPos),true);let im=$('#villageHero');if(im){let v=spriteKey(state.equipped.outfit||BASE,im.dataset.dir100||'s');rigFace100(im,v.key,v.flip);setActor100(im,point100(mapPos))}}}};
-const shell100Base=shell;shell=function(c){return shell100Base(c).replaceAll('V0.9.8','정식버전 1.0.2')};
+const shell100Base=shell;shell=function(c){return shell100Base(c).replaceAll('V0.9.8','정식버전 1.0.4')};
 
 /* V0.10.2: a single original capital map, orientation-independent world coordinates. */
 const CAPITAL102={

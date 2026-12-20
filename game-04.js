@@ -32,11 +32,23 @@ state.history.push({date:datekey(),subject:s,level:old||0,total,correct,score,se
 function showHint(){if(!session||(typeof canAnswer097==='function'&&!canAnswer097()))return;const q=session.questions[session.index];if(session.attempt===0){session.first.push(false);session.attempt++;session.wrong++}session.answer='';session.hint=q.answer;sessionSave();render()}
 function quiz(){let S=session,q=S.questions[S.index],answer=S.answer,correct=S.correct;return '<div class="quizwrap"><div class="quizhead"><button class="secondary" onclick="sessionSave();page=\'home\';session=null;render()">나가기</button>'+bar(S.index/S.questions.length*100)+'<strong>'+(S.index+1)+' / '+S.questions.length+'</strong></div><div class="trail" aria-label="별빛 길 진행">'+S.questions.map((_,i)=>'<span class="step '+(i<S.index?'done':i===S.index?'current':'')+'">'+(i<S.index?'⭐':i===S.index?'👧':'·')+'</span>').join('')+'<span class="treasure">🎁</span></div><section class="panel quiz"><span class="badge">'+names[S.s]+' 퀘스트 · '+(q.subject==='k'?KUNITS:MUNITS)[q.level-1]+'</span><span class="question-kind">'+(q.type==='trace'?'✍ 손글씨 획순':q.speak?'🔊 듣고 고르기':'✓ 고르기')+'</span><div class="prompt">'+esc(q.prompt)+'</div><div class="bigq">'+esc(q.text)+'</div>'+(q.speak?'<div><button class="secondary" onclick="speak()">🔊 소리 듣기</button>'+(q.fallback?'<p class="muted" style="margin-top:6px">음성이 안 나오면 도움말을 눌러요.</p>':'')+'</div>':'')+(q.type==='trace'?writingMarkup(q,correct):'<div class="answers">'+(q.options?.length?q.options:[q.answer]).map(o=>'<button class="answer '+(answer===o?(correct?'correct':'wrong'):'')+'" '+(correct?'disabled':'')+' onclick="check('+JSON.stringify(String(o)).replace(/"/g,'&quot;')+')">'+esc(o)+'</button>').join('')+'</div>')+(correct?'<div class="feedback">🎉 참 잘했어요! 정답은 '+esc(q.answer)+'!</div><div class="auto-next" role="status"><span></span>'+ (S.index+1===S.questions.length?'퀘스트 완료 중…':'다음 문제로 이동 중…')+'</div>':((answer!==null?'<div class="feedback bad">괜찮아요! 다시 생각해 봐요.</div>':'')+(S.hint?'<div class="feedback bad">도움말: '+esc(S.hint)+'</div>':'')+(q.type==='trace'?'':'<button onclick="showHint()" class="muted">💡 도움말</button>')))+'</section></div>'}
 // Continue through the existing lesson / HP gate; never bypass mastery.
+function nextLesson104(s){
+ const l=state.levels[s],saved=state.sessions[datekey()+s],active=saved&&saved.index<saved.questions.length?saved:null;
+ const lv=active?.sub098?.l??l,i=active?.sub098?.i??subIndex098(s,l);
+ return {lv,i,active,label:subNames098[s]?.[lv-1]?.[i]||goals[s][lv-1],round:Math.min(2,(subState098(s,lv)[i]||0)+1)};
+}
+function resultNext104(s){
+ if(page!=='result'||!['k','m'].includes(s))return;
+ const x=nextLesson104(s);
+ // An unfinished session resumes exactly; a new unit retains its short introductory lesson.
+ if(x.active||x.round===1)start(s);
+ else beginLesson098(s);
+}
 function resultActions101(info){
- const subject=['k','m'].includes(info.s)?info.s:(['k','m'].find(s=>!day()[s])||'k');
- const l=state.levels[subject], saved=state.sessions[datekey()+subject];
- const i=saved?.sub098?.i??subIndex098(subject,l), label=subNames098[subject]?.[l-1]?.[i]||goals[subject][l-1];
- return '<div class="result-actions101"><button class="primary full" onclick="start(\''+subject+'\')">다음 학습 <span>›</span><small>'+names[subject]+' · '+esc(label)+'</small></button><div class="result-row101"><button class="secondary" onclick="start(\'r\')">체력 보호 복습</button><button class="secondary" onclick="go(\'home\')">마을로 돌아가기</button></div></div>';
+ const subject=info.s==='k'?'m':info.s==='m'?'k':(['k','m'].find(s=>!day()[s])||'k');
+ const x=nextLesson104(subject),same=['k','m'].includes(info.s);
+ const label='레벨 '+x.lv+' · '+x.label+(x.active?' · 이어서':' · '+x.round+'회차');
+ return '<div class="result-actions101"><button class="primary full" onclick="resultNext104(\''+subject+'\')">다음 학습 · '+names[subject]+' <span>›</span><small>'+esc(label)+'</small></button><div class="result-row101"'+(same?' style="grid-template-columns:repeat(3,minmax(0,1fr))"':'')+'>'+(same?'<button class="secondary" onclick="resultNext104(\''+info.s+'\')">'+names[info.s]+' 계속하기</button>':'')+'<button class="secondary" onclick="start(\'r\')">체력 보호 복습</button><button class="secondary" onclick="go(\'home\')">마을로 돌아가기</button></div></div>';
 }
 function renderResult(info){app.innerHTML=inlineAssets(shell('<div class="quizwrap"><section class="panel center stack" style="padding:35px"><div style="font-size:80px">🏆</div><h1>학습 완료!</h1><p>오늘도 열심히 도전한 다민이, 정말 멋져!</p><div class="grid3"><div class="stat"><small>처음 정답</small><strong>'+info.correct+'/'+info.total+'</strong></div><div class="stat"><small>경험치</small><strong>+'+info.xp+'</strong></div><div class="stat"><small>펫 경험치</small><strong>+20</strong></div></div>'+(info.earnedGold!==undefined?'<div class="feedback">🪙 골드 +'+info.earnedGold+(info.firstQuest?' · 첫 완료 보너스 포함':'')+'</div>':'')+(info.advanced?'<div class="feedback">✨ 새로운 학습 레벨이 열렸어요!</div>':'')+(info.bonus?'<div class="feedback">🌟 오늘의 보너스 퀘스트 모두 완료! 별 '+state.settings.reward+'개 획득!</div>':'')+resultActions101(info)+'</section></div>'))}
 const ZONES=[['새싹 마을','🌱','자음·모음과 숫자',1],['속삭임의 숲','🌳','글자 조합과 수의 개념',4],['푸른빛 항구','⛵','낱말과 기초 연산',7],['수정 동굴','💎','다양한 받침과 응용 연산',10],['하늘섬','☁️','문장·맞춤법·받아쓰기',14],['별빛 왕국','🏰','독해와 종합 학습',18]];
